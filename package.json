@@ -1,0 +1,23 @@
+{
+  "name": "revx",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RevX - Revenue Generation with Intelligence",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "dev:worker": "npm run dev --workspace=apps/worker"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WebXodeTechnologies/revx.git"
+  },
+  "bugs": {
+    "url": "https://github.com/WebXodeTechnologies/revx/issues"
+  },
+  "homepage": "https://github.com/WebXodeTechnologies/revx#readme"
+}
