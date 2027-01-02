@@ -136,7 +136,7 @@ export default function LandingPage() {
 
         <BenefitsSection
           heading="Real leverage for growing teams"
-          subheading="Less busywork for founders and SDRs—more conversations with qualified buyers."
+          subheading="Stop digging for leads. Start talking to the right buyers"
           stats={PLATFORM_BENEFITS}
         />
 
