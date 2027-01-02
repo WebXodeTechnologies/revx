@@ -1,9 +1,14 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
-import Link from "next/link";
-import { motion } from "framer-motion";
+import { useRef, type MouseEvent } from "react";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+} from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { CtaButton } from "@/components/shared/cta-button";
 
 interface PreviewMetric {
   label: string;
@@ -19,83 +24,108 @@ interface HeroSectionProps {
 }
 
 /**
- * Interactive hero section featuring live cursor-tracking light orbs,
- * animated radial glow, and a compact dashboard KPI preview.
+ * Interactive hero section with live spring-tracked mouse spotlight,
+ * Framer Motion floating glowing orbs, animated typography entrance,
+ * shared animated CtaButton, and an interactive KPI preview card.
  */
 export function HeroSection({
   badge = "Revved by Intelligence.",
   ctaHref = "/login",
   metrics,
 }: HeroSectionProps) {
-  // Normalized mouse position relative to the hero container
-  const [cursor, setCursor] = useState({ x: 50, y: 40, active: false });
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Raw mouse coordinates in pixels inside the hero section
+  const mouseX = useMotionValue(500);
+  const mouseY = useMotionValue(260);
+
+  // Smooth spring physics so the glow glides naturally behind the cursor
+  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 24, mass: 0.5 });
+  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 24, mass: 0.5 });
+
+  // Live cursor-tracking radial spotlight
+  const spotlightBackground = useMotionTemplate`radial-gradient(560px circle at ${smoothX}px ${smoothY}px, rgba(99, 102, 241, 0.22), rgba(16, 185, 129, 0.08) 38%, transparent 70%)`;
 
   function handleMouseMove(e: MouseEvent<HTMLElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setCursor({ x, y, active: true });
-  }
-
-  function handleMouseLeave() {
-    setCursor((prev) => ({ ...prev, active: false }));
+    const rect = sectionRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    mouseX.set(e.clientX - rect.left);
+    mouseY.set(e.clientY - rect.top);
   }
 
   return (
     <section
+      ref={sectionRef}
       onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="relative overflow-hidden pb-24 pt-20"
+      className="relative overflow-hidden pb-24 pt-20 sm:pt-24"
     >
-      {/* Subtle animated background grid */}
+      {/* Subtle architectural grid backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-20 bg-[linear-gradient(to_right,rgba(99,102,241,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(99,102,241,0.06)_1px,transparent_1px)] bg-size-[48px_48px]"
+        className="pointer-events-none absolute inset-0 -z-30 bg-[linear-gradient(to_right,rgba(99,102,241,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(99,102,241,0.07)_1px,transparent_1px)] bg-size-[52px_52px] mask-[radial-gradient(ellipse_at_center,black_45%,transparent_80%)]"
       />
 
-      {/* Interactive cursor-following spotlight orb */}
-      <div
+      {/* Live spring-animated mouse spotlight */}
+      <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 transition-opacity duration-500"
-        style={{
-          opacity: cursor.active ? 1 : 0.55,
-          background: `radial-gradient(520px circle at ${cursor.x}% ${cursor.y}%, rgba(99, 102, 241, 0.18), transparent 60%)`,
+        style={{ background: spotlightBackground }}
+        className="pointer-events-none absolute inset-0 -z-20"
+      />
+
+      {/* Floating ambient glowing orbs (Framer Motion) */}
+      <motion.div
+        aria-hidden="true"
+        animate={{
+          x: [0, 45, -20, 0],
+          y: [0, -30, 20, 0],
+          scale: [1, 1.12, 0.96, 1],
         }}
-      />
-
-      {/* Ambient floating light orbs */}
-      <motion.div
-        aria-hidden="true"
-        animate={{ x: [0, 28, 0], y: [0, -18, 0] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute left-1/4 top-12 -z-10 h-64 w-64 rounded-full bg-indigo-500/15 blur-3xl"
+        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute -top-12 left-[15%] -z-10 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl dark:bg-indigo-500/25"
       />
       <motion.div
         aria-hidden="true"
-        animate={{ x: [0, -24, 0], y: [0, 22, 0] }}
-        transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute right-1/4 top-28 -z-10 h-64 w-64 rounded-full bg-emerald-400/12 blur-3xl"
+        animate={{
+          x: [0, -40, 25, 0],
+          y: [0, 35, -18, 0],
+          scale: [1, 0.94, 1.1, 1],
+        }}
+        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute right-[12%] top-20 -z-10 h-80 w-80 rounded-full bg-emerald-400/18 blur-3xl dark:bg-emerald-400/20"
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={{
+          x: [0, 20, -30, 0],
+          y: [0, -25, 30, 0],
+        }}
+        transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute bottom-10 left-1/2 -z-10 h-64 w-64 -translate-x-1/2 rounded-full bg-violet-500/15 blur-3xl dark:bg-violet-500/20"
       />
 
       <div className="mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-3xl text-center">
-          {/* Live tagline pill */}
+          {/* Animated tagline badge */}
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3.5 py-1 text-xs font-medium text-muted backdrop-blur-sm"
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+            className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-surface/80 px-4 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-md"
           >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-mint" />
+            </span>
             <Sparkles className="h-3.5 w-3.5 text-primary" />
-            {badge}
+            <span>{badge}</span>
           </motion.div>
 
-          {/* Main hero headline */}
+          {/* Hero headline with kinetic gradient */}
           <motion.h1
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.08 }}
-            className="mt-6 text-4xl font-bold tracking-tight text-foreground sm:text-6xl"
+            transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
+            className="mt-7 text-4xl font-bold tracking-tight text-foreground sm:text-6xl sm:leading-[1.08]"
           >
             Discover, qualify, and close B2B leads{" "}
             <span className="bg-linear-to-r from-indigo-500 via-violet-500 to-emerald-400 bg-clip-text text-transparent">
@@ -104,9 +134,9 @@ export function HeroSection({
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.16 }}
+            transition={{ duration: 0.5, delay: 0.16, ease: "easeOut" }}
             className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg"
           >
             RevXAI replaces manual spreadsheets and cold guesswork with
@@ -114,50 +144,66 @@ export function HeroSection({
             outreach workspace.
           </motion.p>
 
-          {/* CTA group */}
+          {/* Shared animated CTA button + secondary link */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.24 }}
+            transition={{ duration: 0.5, delay: 0.24, ease: "easeOut" }}
             className="mt-10 flex flex-wrap items-center justify-center gap-4"
           >
-            <Link
-              href={ctaHref}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition-all hover:-translate-y-0.5 hover:bg-primary-hover"
-            >
+            <CtaButton href={ctaHref} size="lg">
               Start Discovering
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <a
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </CtaButton>
+
+            <motion.a
               href="#features"
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface/80 px-6 py-3 text-sm font-semibold text-foreground backdrop-blur-sm transition-colors hover:bg-surface-muted"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.98 }}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface/80 px-6 py-3.5 text-sm font-semibold text-foreground backdrop-blur-md transition-colors hover:border-primary/40 hover:bg-surface-muted"
             >
               Explore Features
-            </a>
+            </motion.a>
           </motion.div>
         </div>
 
-        {/* Live preview card */}
+        {/* Interactive floating dashboard preview card */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mx-auto mt-16 max-w-4xl rounded-2xl border border-border bg-surface/90 p-5 shadow-2xl shadow-black/5 backdrop-blur-md dark:shadow-black/35"
+          initial={{ opacity: 0, y: 28, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.65, delay: 0.34, ease: "easeOut" }}
+          whileHover={{ y: -4 }}
+          className="group relative mx-auto mt-16 max-w-4xl rounded-2xl border border-border bg-surface/85 p-5 shadow-2xl shadow-indigo-500/5 backdrop-blur-xl transition-colors duration-300 hover:border-primary/35 dark:shadow-black/40"
         >
-          <div className="flex items-center gap-1.5 border-b border-border pb-3">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-            <span className="ml-3 text-xs text-muted">
-              revxai.in / overview
+          {/* Subtle top sheen line */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-linear-to-r from-transparent via-primary/50 to-transparent"
+          />
+
+          <div className="flex items-center justify-between border-b border-border pb-3">
+            <div className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+              <span className="ml-3 text-xs font-medium text-muted">
+                revxai.in / overview
+              </span>
+            </div>
+            <span className="rounded-full bg-mint/10 px-2.5 py-0.5 text-[10px] font-semibold text-mint">
+              Live Pipeline
             </span>
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            {metrics.map((metric) => (
-              <div
+            {metrics.map((metric, idx) => (
+              <motion.div
                 key={metric.label}
-                className="rounded-xl border border-border bg-background/80 p-4 transition-colors hover:border-primary/40"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.42 + idx * 0.08 }}
+                whileHover={{ scale: 1.02 }}
+                className="rounded-xl border border-border bg-background/80 p-4 transition-colors duration-200 hover:border-primary/40 hover:bg-surface"
               >
                 <p className="text-xs font-medium text-muted">{metric.label}</p>
                 <p className="mt-2 font-heading text-2xl font-bold text-foreground">
@@ -174,7 +220,7 @@ export function HeroSection({
                 >
                   {metric.note}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </motion.div>
