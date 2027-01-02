@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import { Providers } from "@/components/shared/providers";
 import "./globals.css";
+import { Preloader } from "@/components/shared/preloader";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -33,10 +34,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`dark ${bricolage.variable} ${jakarta.variable}`}
     >
       <body className="min-h-screen bg-navy-950 font-sans text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
-        <Providers>{children}</Providers>
+        <Providers>
+          <Preloader />
+          {children}
+        </Providers>
       </body>
     </html>
   );
