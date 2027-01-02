@@ -7,6 +7,7 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "RevX — Revenue Generation with Intelligence",
   description: "AI-powered B2B lead discovery, qualification, and CRM.",
+  manifest: "/site.webmanifest",
 };
 
 export default function RootLayout({
