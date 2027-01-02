@@ -1,4 +1,3 @@
-import { Bot, Filter, Kanban, Layers, Send, Sparkles } from "lucide-react";
 import {
   AboutSection,
   BenefitsSection,
@@ -48,39 +47,39 @@ const WITH_REVX = [
 
 const LANDING_FEATURES: FeatureItem[] = [
   {
-    icon: Sparkles,
+    icon: "sparkles",
     title: "AI Lead Discovery",
     description:
       "Describe your ideal customer, location, and batch size to launch targeted discovery jobs in seconds.",
     tag: "Core USP",
   },
   {
-    icon: Filter,
+    icon: "filter",
     title: "Automated Cleaning",
     description:
       "Normalize raw records and strip out duplicates, invalid phones, and dead websites automatically.",
   },
   {
-    icon: Bot,
+    icon: "bot",
     title: "Intelligent Scoring",
     description:
       "Rank every prospect against custom business rules before a single outreach message is sent.",
     tag: "AI",
   },
   {
-    icon: Layers,
+    icon: "layers",
     title: "Batch Management",
     description:
       "Track live progress across multiple concurrent discovery and enrichment queues from one table.",
   },
   {
-    icon: Send,
+    icon: "send",
     title: "Multi-Channel Outreach",
     description:
       "Launch structured follow-ups via email, WhatsApp, and automated webhook workflows.",
   },
   {
-    icon: Kanban,
+    icon: "kanban",
     title: "Built-in Pipeline CRM",
     description:
       "Move qualified replies through deal stages without paying for three separate SaaS tools.",
