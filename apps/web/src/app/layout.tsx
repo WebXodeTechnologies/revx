@@ -1,12 +1,27 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import { Providers } from "@/components/shared/providers";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  weight: ["400", "500", "600", "700"],
+});
 
 export const metadata: Metadata = {
-  title: "RevX — Revenue Generation with Intelligence",
-  description: "AI-powered B2B lead discovery, qualification, and CRM.",
+  title: {
+    default: "RevXAI — Revved by Intelligence.",
+    template: "%s | RevXAI",
+  },
+  description:
+    "AI-powered B2B lead discovery, qualification, enrichment, and outreach CRM.",
   manifest: "/site.webmanifest",
 };
 
@@ -16,11 +31,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body
-        className={`${inter.className} bg-zinc-950 text-zinc-100 antialiased`}
-      >
-        {children}
+    <html
+      lang="en"
+      className={`dark ${bricolage.variable} ${jakarta.variable}`}
+    >
+      <body className="min-h-screen bg-navy-950 font-sans text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
